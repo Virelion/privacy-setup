@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Reference wrapper for TV desktop entries (Wayland/KDE Plasma plan).
+# Pauses background media, then tries to focus existing window, then launches.
+#
+# Usage:
+#   tv-open <window-match> <command> [args...]
+# Desktop entries call this script so shortcuts and icons behave the same.
+
+set -euo pipefail
+
+window_match="${1:?usage: tv-open <window-match> <command> [args...]}"
+shift
+
+# Pause all MPRIS players so switching apps doesn't leave background playback.
+if command -v playerctl >/dev/null 2>&1; then
+  playerctl -a pause >/dev/null 2>&1 || true
+fi
+
+# KDE Wayland focus attempt (optional; requires kdotool + KWin integration).
+if command -v kdotool >/dev/null 2>&1; then
+  if kdotool search --class "$window_match" windowactivate >/dev/null 2>&1; then
+    exit 0
+  fi
+fi
+
+exec "$@"

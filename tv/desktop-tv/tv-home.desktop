@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TV Home
+Comment=TV home launcher (Brave app mode)
+Exec=/home/mziemba/git/privacy-setup/tv/bin/tv-open tv-home.Brave-browser brave-browser --user-data-dir=/home/mziemba/.config/tv-brave --ozone-platform-hint=auto --app=file:///home/mziemba/tv-home/index.html
+Icon=/home/mziemba/git/privacy-setup/tv/desktop-tv/icons/tv-home.svg
+Terminal=false
+Categories=Video;AudioVideo;Network;
+StartupNotify=false

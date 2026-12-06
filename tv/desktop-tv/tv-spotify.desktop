@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TV Spotify
+Comment=Spotify (native app)
+Exec=/home/mziemba/git/privacy-setup/tv/bin/tv-open spotify.Spotify spotify
+Icon=/home/mziemba/git/privacy-setup/tv/desktop-tv/icons/spotify.svg
+Terminal=false
+Categories=Audio;Music;Player;Network;
+StartupNotify=false

@@ -1,0 +1,10 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=TV Netflix
+Comment=Netflix (Brave app mode)
+Exec=/home/mziemba/git/privacy-setup/tv/bin/tv-open netflix.com__browse.Brave-browser brave-browser --user-data-dir=/home/mziemba/.config/tv-brave --ozone-platform-hint=auto --app=https://www.netflix.com/browse
+Icon=/home/mziemba/git/privacy-setup/tv/desktop-tv/icons/netflix.svg
+Terminal=false
+Categories=Video;AudioVideo;Network;
+StartupNotify=false
