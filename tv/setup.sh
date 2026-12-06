@@ -38,6 +38,13 @@ if ! printf '%s' ":$PATH:" | grep -q ":$HOME/.local/bin:"; then
   fi
 fi
 
+# Ensure ~/.local/bin is in PATH for KDE Plasma sessions
+mkdir -p "$HOME/.config/plasma-workspace/env"
+cat > "$HOME/.config/plasma-workspace/env/path-local-bin.sh" << 'SH'
+export PATH="$HOME/.local/bin:$PATH"
+SH
+chmod +x "$HOME/.config/plasma-workspace/env/path-local-bin.sh"
+
 echo "Linking TV desktop entries..."
 mkdir -p "$HOME/.local/share/applications"
 ln -sf "$TV_DIR"/desktop-tv/tv-*.desktop "$HOME/.local/share/applications/"
