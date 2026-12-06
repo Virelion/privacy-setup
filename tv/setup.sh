@@ -28,6 +28,16 @@ echo "Installing tv-open launcher..."
 mkdir -p "$HOME/.local/bin"
 ln -sf "$TV_DIR/bin/tv-open" "$HOME/.local/bin/tv-open"
 
+# Ensure ~/.local/bin is in PATH for future sessions
+if ! printf '%s' ":$PATH:" | grep -q ":$HOME/.local/bin:"; then
+  if [ -f "$HOME/.profile" ] && grep -q '.local/bin' "$HOME/.profile"; then
+    :
+  else
+    printf '\n# Added by tv/setup.sh\nexport PATH="$HOME/.local/bin:$PATH"\n' >> "$HOME/.profile"
+    echo "Added ~/.local/bin to PATH in ~/.profile (re-login required)."
+  fi
+fi
+
 echo "Linking TV desktop entries..."
 mkdir -p "$HOME/.local/share/applications"
 ln -sf "$TV_DIR"/desktop-tv/tv-*.desktop "$HOME/.local/share/applications/"
