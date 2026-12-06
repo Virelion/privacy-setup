@@ -1,15 +1,54 @@
 #!/usr/bin/env bash
-# Reference wrapper for TV desktop entries (Wayland/KDE Plasma plan).
-# Pauses background media, then tries to focus existing window, then launches.
+# TV app launcher/switcher for Wayland/KDE Plasma.
+# Called by .desktop entries so shortcuts and icons behave the same.
 #
 # Usage:
-#   tv-open <window-match> <command> [args...]
-# Desktop entries call this script so shortcuts and icons behave the same.
+#   tv-open home|youtube|netflix|prime|hbo|spotify
+#
+# Behavior:
+# - pauses MPRIS players first (prevents background playback)
+# - tries to focus existing window on KDE Wayland (kdotool, optional)
+# - launches the app if not already focused
 
 set -euo pipefail
 
-window_match="${1:?usage: tv-open <window-match> <command> [args...]}"
-shift
+APP="${1:?usage: tv-open home|youtube|netflix|prime|hbo|spotify}"
+BRAVE_PROFILE="${TV_BRAVE_PROFILE:-$HOME/.config/tv-brave}"
+BRAVE_BIN="${TV_BRAVE_BIN:-brave-browser}"
+
+case "$APP" in
+  home)
+    MATCH="tv-home.Brave-browser"
+    CMD=("$BRAVE_BIN" "--user-data-dir=$BRAVE_PROFILE" "--ozone-platform-hint=auto" "--app=file://$HOME/tv-home/index.html")
+    ;;
+  youtube)
+    MATCH="youtube.com__tv.Brave-browser"
+    CMD=("$BRAVE_BIN" "--user-data-dir=$BRAVE_PROFILE" "--ozone-platform-hint=auto" "--app=https://www.youtube.com/tv")
+    ;;
+  netflix)
+    MATCH="netflix.com__browse.Brave-browser"
+    CMD=("$BRAVE_BIN" "--user-data-dir=$BRAVE_PROFILE" "--ozone-platform-hint=auto" "--app=https://www.netflix.com/browse")
+    ;;
+  prime)
+    MATCH="primevideo.com.Brave-browser"
+    CMD=("$BRAVE_BIN" "--user-data-dir=$BRAVE_PROFILE" "--ozone-platform-hint=auto" "--app=https://www.primevideo.com")
+    ;;
+  hbo)
+    # Adjust URL for your region/service (HBO GO / Max).
+    HBO_URL="${TV_HBO_URL:-https://play.hbogo.com/}"
+    MATCH="play.hbogo.com.Brave-browser"
+    CMD=("$BRAVE_BIN" "--user-data-dir=$BRAVE_PROFILE" "--ozone-platform-hint=auto" "--app=$HBO_URL")
+    ;;
+  spotify)
+    MATCH="spotify.Spotify"
+    CMD=("${TV_SPOTIFY_BIN:-spotify}")
+    ;;
+  *)
+    echo "Unknown app: $APP" >&2
+    echo "Usage: tv-open home|youtube|netflix|prime|hbo|spotify" >&2
+    exit 2
+    ;;
+esac
 
 # Pause all MPRIS players so switching apps doesn't leave background playback.
 if command -v playerctl >/dev/null 2>&1; then
@@ -18,9 +57,9 @@ fi
 
 # KDE Wayland focus attempt (optional; requires kdotool + KWin integration).
 if command -v kdotool >/dev/null 2>&1; then
-  if kdotool search --class "$window_match" windowactivate >/dev/null 2>&1; then
+  if kdotool search --class "$MATCH" windowactivate >/dev/null 2>&1; then
     exit 0
   fi
 fi
 
-exec "$@"
+exec "${CMD[@]}"

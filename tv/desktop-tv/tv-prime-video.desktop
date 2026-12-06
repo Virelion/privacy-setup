@@ -3,8 +3,8 @@ Version=1.0
 Type=Application
 Name=TV Prime Video
 Comment=Prime Video (Brave app mode)
-Exec=/home/mziemba/git/privacy-setup/tv/bin/tv-open primevideo.com.Brave-browser brave-browser --user-data-dir=/home/mziemba/.config/tv-brave --ozone-platform-hint=auto --app=https://www.primevideo.com
-Icon=/home/mziemba/git/privacy-setup/tv/desktop-tv/icons/prime-video.svg
+Exec=tv-open prime
+Icon=tv-prime-video
 Terminal=false
-Categories=Video;AudioVideo;Network;
+Categories=AudioVideo;Video;Player;
 StartupNotify=false

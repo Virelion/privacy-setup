@@ -3,8 +3,8 @@ Version=1.0
 Type=Application
 Name=TV YouTube
 Comment=YouTube TV (Brave app mode)
-Exec=/home/mziemba/git/privacy-setup/tv/bin/tv-open youtube.com__tv.Brave-browser brave-browser --user-data-dir=/home/mziemba/.config/tv-brave --ozone-platform-hint=auto --app=https://www.youtube.com/tv
-Icon=/home/mziemba/git/privacy-setup/tv/desktop-tv/icons/youtube.svg
+Exec=tv-open youtube
+Icon=tv-youtube
 Terminal=false
-Categories=Video;AudioVideo;Network;
+Categories=AudioVideo;Video;Player;
 StartupNotify=false

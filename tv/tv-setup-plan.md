@@ -99,17 +99,19 @@ Recommended approach: **plain KDE Plasma (Wayland) + Brave PWAs in app mode + `.
 #### 5.1 Desktop entries (single source of truth)
 Create one `.desktop` file per app (e.g. in `~/.local/share/applications/`). The `Exec=` line is the only place the launch/switch logic lives; shortcuts and menu icons both use it.
 
-Example `~/.local/share/applications/tv-youtube.desktop`:
+Example `~/.local/share/applications/tv-youtube.desktop` (template in `tv/desktop-tv/`):
 ```ini
 [Desktop Entry]
 Type=Application
 Name=TV YouTube
 Comment=YouTube TV (Brave app mode)
-Exec=/home/<user>/.local/bin/tv-open youtube.com__tv.Brave-browser brave-browser --user-data-dir=/home/<user>/.config/tv-brave --ozone-platform-hint=auto --app=https://www.youtube.com/tv
-Icon=brave-browser
+Exec=tv-open youtube
+Icon=tv-youtube
 Terminal=false
-Categories=Video;AudioVideo;
+Categories=AudioVideo;Video;Player;
 ```
+
+The desktop entry stays simple (no hardcoded repo paths). `tv-open` is symlinked to `~/.local/bin/` by `setup.sh` and resolves app names/URLs internally.
 
 Create similar entries for:
 - `tv-netflix.desktop` -> `--app=https://www.netflix.com/browse`
@@ -123,36 +125,24 @@ Use a dedicated Brave profile for streaming (`--user-data-dir=$HOME/.config/tv-b
 #### 5.2 `tv-open` wrapper (pause background media + focus/launch)
 To fix the "app keeps playing in background when I switch away" problem, each desktop entry runs a small wrapper. The wrapper pauses media first, then focuses/launches the target.
 
-Example `~/.local/bin/tv-open` (reference; logic lives behind desktop entries):
-```bash
-#!/usr/bin/env bash
-set -euo pipefail
-window_match="${1:?usage: tv-open <window-match> <command> [args...]}"
-shift
+Reference implementation: `tv/bin/tv-open` (symlinked to `~/.local/bin/tv-open` by `setup.sh`).
 
-# 1) Pause all MPRIS players (Brave/Spotify) so background playback stops.
-if command -v playerctl >/dev/null 2>&1; then
-  playerctl -a pause >/dev/null 2>&1 || true
-fi
-
-# 2) On KDE Wayland, try to focus an existing window (requires kdotool or a
-#    KDE window-activation helper). If unavailable, fall through to launch.
-if command -v kdotool >/dev/null 2>&1; then
-  # kdotool is a KDE Wayland-friendly xdotool-like tool (may require its KWin script).
-  if kdotool search --class "$window_match" windowactivate >/dev/null 2>&1; then
-    exit 0
-  fi
-fi
-
-# 3) Launch (or let Brave handle it).
-exec "$@"
+Behavior:
+```text
+tv-open <app>
+  -> pause all MPRIS players (playerctl -a pause)
+  -> try to focus existing window (kdotool on KDE Wayland, optional)
+  -> launch Brave --app=... (or Spotify) if not focused
 ```
+
+Supported app names: `home`, `youtube`, `netflix`, `prime`, `hbo`, `spotify`.
 
 Notes:
 - `playerctl` solves the background-playback problem and works on Wayland.
 - Window focusing on Wayland is compositor-specific. On KDE Plasma Wayland, `kdotool` is the simplest option; if it's not installed/working, the fallback is to launch the app (and accept that focus may need one Alt+Tab) while still pausing background media.
 - If Brave PWA/app-window reuse behaves well on your system, you may not need the focus step; verify during setup.
 - `wmctrl`/`xdotool` are X11-only (not used in this Wayland plan).
+- Repo contract: `~/git/privacy-setup`; desktop entries contain no hardcoded repo paths.
 
 #### 5.3 Shortcuts = same desktop entries
 In KDE System Settings -> Shortcuts, assign a global shortcut to each TV application/desktop entry (e.g. F1 Home, F2 YouTube, F3 Netflix, F4 Prime, F5 HBO/Max, F6 Spotify). Because the shortcut triggers the same `.desktop` entry, it behaves exactly like launching the icon.
